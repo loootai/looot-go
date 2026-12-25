@@ -28,6 +28,8 @@ func main() {
 		Input:          map[string]any{"first_name": "Jane", "last_name": "Doe", "domain": "example.com"},
 		Fallback:       looot.FallbackOn(),
 		Wait:           30,
+		// Change the key when you change the input. The same key with another input is a 409
+		// idempotency_conflict.
 		IdempotencyKey: "quickstart-jane-doe-example-com",
 	})
 	if err != nil {

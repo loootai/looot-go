@@ -24,11 +24,16 @@ type apiRequest struct {
 	auth   bool
 	// idempotencyKey, when set, is also sent as the Idempotency-Key header.
 	idempotencyKey string
+	// accept is the Accept header, application/json when empty.
+	accept string
 }
 
 // send runs the request with retries and returns the final 2xx response. The caller closes
 // the body. Use it only where the body must stream (media download).
 func (c *Client) send(ctx context.Context, r apiRequest) (*http.Response, context.CancelFunc, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
 	if r.auth && c.token == "" {
 		return nil, nil, &Error{
 			Status:  401,
@@ -80,7 +85,11 @@ func (c *Client) attempt(ctx context.Context, r apiRequest, target string, paylo
 		cancel()
 		return nil, nil, &Error{Code: "network_error", Message: "build request: " + err.Error(), Method: r.method, Path: r.path, Err: err}
 	}
-	req.Header.Set("Accept", "application/json")
+	accept := r.accept
+	if accept == "" {
+		accept = "application/json"
+	}
+	req.Header.Set("Accept", accept)
 	req.Header.Set("User-Agent", c.userAgent)
 	if payload != nil {
 		req.Header.Set("Content-Type", "application/json")

@@ -718,6 +718,39 @@ func TestDownloadMedia(t *testing.T) {
 	}
 }
 
+func TestDownloadMediaNilContextAndAcceptHeader(t *testing.T) {
+	f := newFake(t, reply{status: 200, body: "PNGDATA"})
+	var none context.Context
+	m, err := f.client().DownloadMedia(none, "/v1/runs/run_1/media")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = m.Close()
+	if got := f.last().Header.Get("Accept"); got != "*/*" {
+		t.Fatalf("Accept = %q", got)
+	}
+}
+
+func TestRunRowsKeepTheirRawJSON(t *testing.T) {
+	f := newFake(t, ok(`{"runs":[{"runId":"r1","futureField":1},{"runId":"r2"}],"nextCursor":null}`))
+	c := f.client()
+	page, err := c.ListRuns(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := string(page.Runs[0].RawJSON()); got != `{"runId":"r1","futureField":1}` {
+		t.Fatalf("row 0 raw = %q", got)
+	}
+	if !strings.Contains(string(page.RawJSON()), "nextCursor") {
+		t.Fatal("page raw lost")
+	}
+	for run, err := range c.AllRuns(ctx, nil) {
+		if err != nil || !strings.Contains(string(run.RawJSON()), run.RunID) {
+			t.Fatalf("raw = %q, err = %v", run.RawJSON(), err)
+		}
+	}
+}
+
 func TestRunStatusUnknownValueDoesNotBreak(t *testing.T) {
 	f := newFake(t, ok(`{"runId":"r","status":"brand_new_state","outcome":"something"}`))
 	run, err := f.client().GetRun(ctx, "r", nil)

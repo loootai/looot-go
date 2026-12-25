@@ -330,7 +330,7 @@ func (c *Client) DownloadMedia(ctx context.Context, downloadPath string) (*Media
 		}
 		q = parsed
 	}
-	resp, cancel, err := c.send(ctx, apiRequest{method: http.MethodGet, path: path, query: q, auth: true})
+	resp, cancel, err := c.send(ctx, apiRequest{method: http.MethodGet, path: path, query: q, auth: true, accept: "*/*"})
 	if err != nil {
 		return nil, err
 	}

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `RawJSON()` works on each run from `ListRuns` and `AllRuns`, not only on the page.
+- `DownloadMedia` accepts a nil context like every other method, and sends `Accept: */*`.
+
 ## 0.1.0 (2026-10-31)
 
 First release.
