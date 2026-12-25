@@ -517,6 +517,20 @@ type RunList struct {
 	NextCursor *string `json:"nextCursor"`
 }
 
+// setRaw also gives each row its own JSON, so RawJSON works on a single run of the page.
+func (l *RunList) setRaw(b []byte) {
+	l.rawBody.setRaw(b)
+	var page struct {
+		Runs []json.RawMessage `json:"runs"`
+	}
+	if json.Unmarshal(b, &page) != nil || len(page.Runs) != len(l.Runs) {
+		return
+	}
+	for i := range l.Runs {
+		l.Runs[i].setRaw(page.Runs[i])
+	}
+}
+
 // RunAttempts lists every durable provider attempt of a run.
 type RunAttempts struct {
 	rawBody

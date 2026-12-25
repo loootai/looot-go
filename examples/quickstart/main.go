@@ -23,6 +23,8 @@ func main() {
 		return
 	}
 
+	// IdempotencyKey is fixed here. Change it when you change the input: the same key with another
+	// input is a 409 idempotency_conflict.
 	run, err := client.RunJob(ctx, looot.JobRunRequest{
 		Job:            "people.email.find",
 		Input:          map[string]any{"first_name": "Jane", "last_name": "Doe", "domain": "example.com"},
