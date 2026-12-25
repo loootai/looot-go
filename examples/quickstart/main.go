@@ -23,13 +23,13 @@ func main() {
 		return
 	}
 
+	// IdempotencyKey is fixed here. Change it when you change the input: the same key with another
+	// input is a 409 idempotency_conflict.
 	run, err := client.RunJob(ctx, looot.JobRunRequest{
 		Job:            "people.email.find",
 		Input:          map[string]any{"first_name": "Jane", "last_name": "Doe", "domain": "example.com"},
 		Fallback:       looot.FallbackOn(),
 		Wait:           30,
-		// Change the key when you change the input. The same key with another input is a 409
-		// idempotency_conflict.
 		IdempotencyKey: "quickstart-jane-doe-example-com",
 	})
 	if err != nil {
